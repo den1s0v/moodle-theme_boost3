@@ -658,6 +658,13 @@ function theme_boost3_get_pre_scss($theme) {
         $scss .= file_get_contents($prepath);
     }
 
+    // The Moodle 3.9 flat left drawer was 285px wide (Boost Union defaults to 250px, which makes the
+    // bordered menu look cramped). This runs after Boost Union's own pre-SCSS, so it wins over its
+    // "courseindexdrawerwidth" setting, but only while the legacy drawer is enabled.
+    if (theme_boost3_legacy_drawer_enabled()) {
+        $scss .= "\n\$drawer-width: 285px;\n\$drawer-left-width: 285px;\n";
+    }
+
     return $scss;
 }
 

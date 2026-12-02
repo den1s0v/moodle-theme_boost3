@@ -1,23 +1,26 @@
 {{!
     @template theme_boost3/legacy_nav_drawer
 
-    Moodle-3-style flat left navigation drawer (list-group).
+    Moodle-3-style flat left navigation drawer. Like Boost 3.9 flat_navigation, every section is
+    its own bordered list-group "card" (sections are separated by a small gap); the section title
+    is a caption above the card.
 
     Context variables:
     - arialabel string Accessible label for the nav landmark
     - sections array of { title, items[] } where items are { text, url, active, icon? } or { text, isheader }
 }}
-<nav class="theme-boost3-legacy-nav list-group list-group-flush" aria-label="{{arialabel}}">
+<nav class="theme-boost3-legacy-nav" aria-label="{{arialabel}}">
     {{#sections}}
         {{#title}}
-            <div class="list-group-item theme-boost3-legacy-nav-heading">{{title}}</div>
+            <div class="theme-boost3-legacy-nav-title">{{title}}</div>
         {{/title}}
+        <div class="list-group theme-boost3-legacy-nav-group">
         {{#items}}
             {{#isheader}}
                 <div class="list-group-item theme-boost3-legacy-nav-heading">{{text}}</div>
             {{/isheader}}
             {{^isheader}}
-                <a class="list-group-item list-group-item-action{{#active}} active{{/active}}" href="{{url}}">
+                <a class="list-group-item list-group-item-action{{#active}} active{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>
                     <div class="ml-0">
                         <div class="media">
                             {{#iconhtml}}
@@ -36,5 +39,6 @@
                 </a>
             {{/isheader}}
         {{/items}}
+        </div>
     {{/sections}}
 </nav>
