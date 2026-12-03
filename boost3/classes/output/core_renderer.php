@@ -153,6 +153,27 @@ class core_renderer extends \theme_boost_union\output\core_renderer {
     }
 
     /**
+     * Always show prev/next activity navigation at the bottom of activity pages,
+     * as in Moodle 3.9 Boost.
+     *
+     * Moodle 4.x core hides this when the theme uses the course index. Boost Union
+     * also returns nothing when its "Activity & section navigation" setting is
+     * Hide. Boost3 keeps a 3.9-style left drawer and still wants the footer jump
+     * links, independently of that Union setting and without disabling the course
+     * index globally.
+     *
+     * @return string
+     */
+    public function activity_navigation() {
+        $uses = $this->page->theme->usescourseindex;
+        $this->page->theme->usescourseindex = false;
+        // Call Moodle core, not Boost Union (Union may return '' when set to Hide).
+        $html = \core\output\core_renderer::activity_navigation();
+        $this->page->theme->usescourseindex = $uses;
+        return $html;
+    }
+
+    /**
      * Block ⋮ action menu: let the dropdown flip / position against the window.
      *
      * Core core_renderer::block_controls() leaves the Bootstrap default boundary 'scrollParent', which in the
@@ -219,7 +240,10 @@ class core_renderer extends \theme_boost_union\output\core_renderer {
             if ($this->boost3_has_navigation_overflow($page)) {
                 return $this->boost3_build_overflow_gear_items($page);
             }
-            return $this->boost3_build_secondary_gear_excluded_items($page);
+            return $this->boost3_ensure_questionbank_gear_item(
+                $page,
+                $this->boost3_build_secondary_gear_excluded_items($page)
+            );
         }
 
         $hasoverflow = $this->boost3_has_navigation_overflow($page);
@@ -228,7 +252,71 @@ class core_renderer extends \theme_boost_union\output\core_renderer {
             return $this->boost3_build_overflow_gear_items($page);
         }
 
-        return $this->boost3_build_secondary_gear_items($page);
+        return $this->boost3_ensure_questionbank_gear_item($page, $this->boost3_build_secondary_gear_items($page));
+    }
+
+    /**
+     * Make sure the course gear menu offers "Question bank" (Moodle 3.9 had it in the course administration menu).
+     *
+     * With the legacy drawer the secondary tab 'questionbank' is shown in the drawer, so the "excluded tabs only"
+     * gear list does not contain it. The item is therefore built directly, without relying on any navigation tree:
+     * course context + at least one question bank capability (same list as core's question_edit_contexts), link to
+     * /question/edit.php?courseid=N. Never throws: on any problem the original items are returned.
+     *
+     * @param moodle_page $page
+     * @param array<int, array<string, mixed>> $items Gear items built so far.
+     * @return array<int, array<string, mixed>>
+     */
+    protected function boost3_ensure_questionbank_gear_item(moodle_page $page, array $items): array {
+        try {
+            // Note: no empty()/isset()/?? on moodle_page magic properties (moodle_page has no __isset()).
+            if (!\theme_boost3\page_classifier::is_course_scoped_page($page)) {
+                return $items;
+            }
+            if (\theme_boost3\qbank_navigation::items_contain_questionbank($items)) {
+                return $items;
+            }
+
+            $context = $page->context;
+            if (!($context instanceof \context_course)) {
+                return $items;
+            }
+            if (!has_any_capability(\theme_boost3\qbank_navigation::capabilities(), $context)) {
+                return $items;
+            }
+
+            $url = (new moodle_url(\theme_boost3\qbank_navigation::EDIT_PATH, ['courseid' => $context->instanceid]))
+                ->out(false);
+            $label = get_string('questionbank', 'question');
+
+            $active = false;
+            $pageurl = $page->url;
+            if ($pageurl instanceof moodle_url) {
+                $active = strpos((string) $pageurl->get_path(false), '/question/') === 0;
+            }
+
+            $node = null;
+            try {
+                if ($page->settingsnav) {
+                    $found = $page->settingsnav->find('questionbank', navigation_node::TYPE_CONTAINER);
+                    $node = is_object($found) ? $found : null;
+                }
+            } catch (\Throwable $e) {
+                $node = null;
+            }
+
+            try {
+                $newitem = $this->boost3_gear_make_item($label, $url, $active, $node);
+            } catch (\Throwable $e) {
+                // Icon resolution failed: still offer a plain link.
+                $newitem = ['text' => $label, 'url' => $url, 'active' => $active];
+            }
+
+            return \theme_boost3\qbank_navigation::insert_gear_item($items, $newitem);
+        } catch (\Throwable $e) {
+            // A missing or unexpected navigation tree must never break the course page.
+            return $items;
+        }
     }
 
     /**

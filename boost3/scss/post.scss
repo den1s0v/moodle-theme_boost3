@@ -421,3 +421,27 @@ body.theme-boost3-grade-tabs {
         }
     }
 }
+
+// Moodle 3.9-style prev / jump / next at the bottom of an activity page.
+// The HTML comes from core_course/activity_navigation (already prev left,
+// jump centre, next right). These rules only keep the block readable in
+// the Boost3 content column: no hide, no overlap with the leftover footer.
+.activity-navigation {
+    clear: both;
+    padding-top: 0.5rem;
+
+    .row {
+        align-items: center;
+    }
+
+    #prev-activity-link,
+    #next-activity-link {
+        white-space: pre-wrap;
+        text-decoration: none;
+
+        &:hover,
+        &:focus {
+            text-decoration: underline;
+        }
+    }
+}

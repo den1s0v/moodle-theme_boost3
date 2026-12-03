@@ -1,0 +1,274 @@
+// theme_boost3 — question bank (Moodle 4.5) closer to Moodle 3.9 Boost.
+// Appended after uisweep.scss by theme_boost3_get_main_scss_content().
+// Scoped to question-bank pages only (body.path-question: question/edit.php and
+// question/bank/*/ — categories, import, export, …).
+//
+// 4.5 features (filter panel, column settings, bulk-action dropdown, status /
+// version / comments columns) stay in place; this file only adjusts spacing,
+// colours and the position of a few controls.
+
+body.path-question {
+    // 1. Tabs (templates/core_question/qbank_action_menu.mustache).
+    //    DOM order is already Moodle 3.9's (Questions, Categories, Import, Export)
+    //    via theme_boost3\output\core_question\bank_renderer. The flex "order"
+    //    rules below are a fallback; unknown (third-party) tabs go last.
+    .theme-boost3-qbank-nav {
+        padding: 0;
+        margin: 0 0 .75rem;
+
+        .nav-tabs {
+            flex-wrap: wrap;
+            border-bottom: 1px solid $gray-400;
+
+            .nav-item {
+                order: 90;
+                margin-bottom: -1px;
+
+                &[data-qbank-tab*="/question/edit.php"] {
+                    order: 10;
+                }
+                &[data-qbank-tab*="/managecategories/"] {
+                    order: 20;
+                }
+                &[data-qbank-tab*="/importquestions/"] {
+                    order: 30;
+                }
+                &[data-qbank-tab*="/exportquestions/"] {
+                    order: 40;
+                }
+            }
+
+            // Moodle 3.9: inactive tabs are plain links; the active tab is a
+            // white chip with a 1px border that joins the underline.
+            .nav-link {
+                padding: .4rem 1.1rem;
+                border: 1px solid transparent;
+                border-top-left-radius: .25rem;
+                border-top-right-radius: .25rem;
+                color: $link-color;
+                background-color: transparent;
+                font-weight: normal;
+
+                &:hover,
+                &:focus {
+                    border-color: $gray-200 $gray-200 $gray-400;
+                    background-color: transparent;
+                    text-decoration: none;
+                }
+
+                &.active {
+                    color: $body-color;
+                    background-color: $body-bg;
+                    border-color: $gray-400 $gray-400 $body-bg;
+                }
+            }
+        }
+
+        .theme-boost3-qbank-action {
+            padding-bottom: .25rem;
+        }
+    }
+
+    // 2. "Create a new question" — in 3.9 a solid grey button, alone on the left
+    //    above the table. 4.5 keeps extra toolbar controls (column reset, show
+    //    question text); we only restyle the create button and tighten the row.
+    .createnewquestion {
+        margin-bottom: 0;
+
+        .btn,
+        .btn-secondary,
+        .btn-primary,
+        input[type="submit"],
+        button {
+            background-color: $gray-200;
+            border: 1px solid $gray-400;
+            color: $body-color;
+            font-weight: normal;
+            box-shadow: none;
+            border-radius: .2rem;
+            padding: .25rem .7rem;
+
+            &:hover,
+            &:focus {
+                background-color: $gray-300;
+                border-color: $gray-500;
+                color: $body-color;
+                box-shadow: none;
+            }
+
+            &:disabled,
+            &.disabled {
+                opacity: .65;
+            }
+        }
+    }
+
+    .questionbankwindow {
+        h2,
+        h3 {
+            margin-top: 0;
+        }
+
+        .d-grid.gap-2.d-md-flex {
+            margin-bottom: .4rem !important;
+            align-items: center;
+        }
+    }
+
+    // Filter panel (4.5 feature — kept, only tightened). Core datafilter rows
+    // use my-2 p-2 utilities, hence !important.
+    .questionbankwindow {
+        .row.bg-white.border {
+            margin-top: .2rem !important;
+            margin-bottom: .2rem !important;
+            padding: .3rem .5rem !important;
+        }
+        .custom-select,
+        .form-control {
+            padding-top: .2rem;
+            padding-bottom: .2rem;
+            min-height: 0;
+        }
+    }
+
+    // 3. Question list. Core uses table-layout: fixed + width: min-content with
+    //    per-column inline pixel widths, which overflows and clips the last
+    //    columns. Fit the table to the content column; compact rows like 3.9
+    //    (~30px when question text is hidden) with zebra striping (tr.r0 / tr.r1).
+    table.question-bank-table {
+        font-size: .8125rem;
+        line-height: 1.25;
+        table-layout: auto;
+        width: 100%;
+        max-width: 100%;
+        border-collapse: collapse;
+        background-color: $white;
+
+        > thead > tr > th,
+        > tbody > tr > td {
+            padding: .15rem .4rem;
+            vertical-align: middle;
+            min-width: 0;
+            white-space: normal;
+            overflow-wrap: break-word;
+        }
+
+        > thead > tr > th.header {
+            white-space: normal;
+            font-size: .75rem;
+            font-weight: 600;
+            line-height: 1.2;
+            vertical-align: bottom;
+        }
+
+        // Zebra rows, Moodle 3.9 density (core already adds r0/r1).
+        > tbody > tr.r0 {
+            background-color: $white;
+        }
+        > tbody > tr.r1 {
+            background-color: #eeeeee;
+        }
+
+        // Icon / checkbox columns stay narrow.
+        .iconcol,
+        .checkbox {
+            width: 1%;
+            white-space: nowrap;
+            overflow-wrap: normal;
+        }
+
+        .custom-select,
+        select {
+            max-width: 100%;
+            padding-top: .15rem;
+            padding-bottom: .15rem;
+        }
+
+        // Created / Modified: keep name + date stacked but tight, no overlap.
+        td {
+            > div,
+            > span {
+                line-height: 1.25;
+            }
+        }
+    }
+
+    // Bulk actions / pagination sit below the table (4.5 dropdown is kept).
+    #question_table + .paging,
+    .question_table + nav,
+    .mt-3 [data-region="bulk-actions"] {
+        margin-top: .5rem;
+    }
+
+    // 4. Categories page: tighter cards. The add-category button is output
+    //    after the lists by the theme override of qbank_managecategories/categories.
+    .questioncategories {
+        padding-top: .5rem !important;
+        padding-bottom: .5rem !important;
+
+        .categoryinstructions,
+        .createnewquestion {
+            margin-bottom: .5rem;
+        }
+
+        li.list_item_row,
+        ul.footer li {
+            margin-top: .15rem;
+            margin-bottom: .15rem;
+        }
+    }
+
+    #categoryroot {
+        .context-heading {
+            margin-top: 1.25rem;
+            margin-bottom: .4rem;
+        }
+
+        .context-heading:first-child {
+            margin-top: .25rem;
+        }
+    }
+}
+
+
+// 4. «Добавить категорию» is output after #categoryroot by the theme override of
+//    qbank_managecategories/categories.mustache (0.1.10). A 0.1.9 attempt to
+//    reorder it with flex on #region-main failed: the button lives inside a
+//    Bootstrap .row that is not a flex child of #region-main in a way we can
+//    reliably target, and body.path-question-bank-managecategories-category is
+//    not a real body class (Moodle only adds path-* prefixes shorter than the
+//    full pagetype). The template override keeps data-action and the core AMD
+//    init, so the modal still opens.
+//    Colour: Moodle 3.9 used the default blue primary, not the boost3 purple.
+body.path-question {
+    .theme-boost3-qbank-addcategory-wrap,
+    #qbank_managecategories-addcategory {
+        margin-top: 1rem;
+        margin-bottom: .5rem;
+        padding-left: 0;
+        align-self: flex-start;
+    }
+
+    #qbank_managecategories-addcategory .btn,
+    #qbank_managecategories-addcategory .btn-primary {
+        background-color: #0f6cbf;
+        border-color: #0c5ba4;
+        color: #fff;
+        font-weight: normal;
+        box-shadow: none;
+
+        &:hover,
+        &:focus {
+            background-color: #0c5ba4;
+            border-color: #0a4d8c;
+            color: #fff;
+            box-shadow: none;
+        }
+
+        &:active {
+            background-color: #0a4d8c;
+            border-color: #083e73;
+            color: #fff;
+        }
+    }
+}

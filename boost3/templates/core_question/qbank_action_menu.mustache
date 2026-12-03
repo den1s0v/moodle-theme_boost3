@@ -1,0 +1,69 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_boost3/core_question/qbank_action_menu
+
+    Override of core_question/qbank_action_menu (Moodle 4.5): the question bank tertiary navigation
+    (Questions / Categories / Import / Export) is rendered as horizontal tabs, as in Moodle 3.9
+    (print_tabs() in core_question_bank_renderer::extra_horizontal_navigation()), instead of a url_select.
+
+    The context is the one prepared by core_question\output\qbank_action_menu::export_for_template(), i.e. the same
+    "questionbankselect" (url_select export) and optional "actionbutton". Option values are wwwroot-relative.
+    The visual order (Questions, Categories, Import, Export) is fixed in scss/qbank.scss, because the plugin order
+    from core is alphabetical (export, import, categories).
+
+    Example context (json):
+    {
+        "questionbankselect": {
+            "label": "Question bank navigation",
+            "options": [
+                {"name": "Questions", "selected": true, "value": "/question/edit.php?courseid=7"},
+                {"name": "Categories", "selected": false, "value": "/question/bank/managecategories/category.php?courseid=7"},
+                {"name": "Import", "selected": false, "value": "/question/bank/importquestions/import.php?courseid=7"},
+                {"name": "Export", "selected": false, "value": "/question/bank/exportquestions/export.php?courseid=7"}
+            ]
+        },
+        "actionbutton": {
+            "url": "http://localhost/moodle/question/bank/managecategories/addcategory.php?cmid=71",
+            "label": "Add category"
+        }
+    }
+}}
+<div class="container-fluid tertiary-navigation theme-boost3-qbank-nav">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2">
+        {{#questionbankselect}}
+            <nav class="questionbank-navigation flex-grow-1" aria-label="{{label}}">
+                <ul class="nav nav-tabs">
+                    {{#options}}
+                        {{^isgroup}}
+                            {{^disabled}}
+                                <li class="nav-item" data-qbank-tab="{{value}}">
+                                    <a class="nav-link{{#selected}} active{{/selected}}" href="{{config.wwwroot}}{{value}}"{{#selected}} aria-current="page"{{/selected}}>{{{name}}}</a>
+                                </li>
+                            {{/disabled}}
+                        {{/isgroup}}
+                    {{/options}}
+                </ul>
+            </nav>
+        {{/questionbankselect}}
+        {{#actionbutton}}
+            <div class="theme-boost3-qbank-action">
+                <a class="btn btn-primary" href="{{url}}">{{label}}</a>
+            </div>
+        {{/actionbutton}}
+    </div>
+</div>

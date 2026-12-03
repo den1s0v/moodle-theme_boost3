@@ -639,6 +639,10 @@ function theme_boost3_get_main_scss_content($theme) {
     $scss .= file_get_contents($CFG->dirroot . '/theme/boost3/scss/post.scss');
     $scss .= file_get_contents($CFG->dirroot . '/theme/boost3/scss/editmode.scss');
     $scss .= file_get_contents($CFG->dirroot . '/theme/boost3/scss/uisweep.scss');
+    $qbankscss = $CFG->dirroot . '/theme/boost3/scss/qbank.scss';
+    if (is_readable($qbankscss)) {
+        $scss .= file_get_contents($qbankscss);
+    }
 
     return $scss;
 }
