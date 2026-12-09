@@ -239,7 +239,10 @@ body.path-question {
 //    not a real body class (Moodle only adds path-* prefixes shorter than the
 //    full pagetype). The template override keeps data-action and the core AMD
 //    init, so the modal still opens.
-//    Colour: Moodle 3.9 used the default blue primary, not the boost3 purple.
+//    Colour (0.1.12): no hardcoded #0f6cbf. The core partial already uses
+//    class="btn btn-primary", so the button follows the site colour scheme
+//    ($primary from Boost / Boost Union). These rules only keep placement
+//    (below the lists, left-aligned).
 body.path-question {
     .theme-boost3-qbank-addcategory-wrap,
     #qbank_managecategories-addcategory {
@@ -247,29 +250,6 @@ body.path-question {
         margin-bottom: .5rem;
         padding-left: 0;
         align-self: flex-start;
-    }
-
-    #qbank_managecategories-addcategory .btn,
-    #qbank_managecategories-addcategory .btn-primary {
-        background-color: #0f6cbf;
-        border-color: #0c5ba4;
-        color: #fff;
-        font-weight: normal;
-        box-shadow: none;
-
-        &:hover,
-        &:focus {
-            background-color: #0c5ba4;
-            border-color: #0a4d8c;
-            color: #fff;
-            box-shadow: none;
-        }
-
-        &:active {
-            background-color: #0a4d8c;
-            border-color: #083e73;
-            color: #fff;
-        }
     }
 }
 
