@@ -122,6 +122,11 @@ $primary = new theme_boost_union\output\navigation\primary($PAGE);
 $renderer = $PAGE->get_renderer('core');
 $primarymenu = $primary->export_for_template($renderer);
 
+// Core exports the original account's name here, but the menu describes the active session user.
+if (isset($primarymenu['user']['userfullname']) && \core\session\manager::is_loggedinas()) {
+    $primarymenu['user']['userfullname'] = fullname($USER);
+}
+
 if (isset($primarymenu['includesmartmenu']) && $primarymenu['includesmartmenu'] == true) {
     $extraclasses[] = 'theme-boost-union-smartmenu';
 }
