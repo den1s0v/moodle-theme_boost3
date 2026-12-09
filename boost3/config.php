@@ -41,6 +41,8 @@ $THEME->scss = function ($theme) {
 $THEME->extrascsscallback = 'theme_boost3_get_extra_scss';
 $THEME->prescsscallback = 'theme_boost3_get_pre_scss';
 $THEME->rendererfactory = 'theme_overridden_renderer_factory';
+// Boost FontAwesome icon system with a theme-level fix for the question bank icon (core maps i/questions to a bare "?").
+$THEME->iconsystem = \theme_boost3\output\icon_system_fontawesome::class;
 
 // Mirror Boost Union settings that core reads from the active theme object.
 $unaddableblocks = get_config('theme_boost_union', 'unaddableblocks');

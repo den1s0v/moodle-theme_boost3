@@ -272,3 +272,67 @@ body.path-question {
         }
     }
 }
+
+// 0.1.11 "Add question from the question bank" and "Add a random question" modals
+// (quiz editing page). The modal is appended to <body>, so the page-level rules above
+// (body.path-question) do not reach it. Core uses table-layout: fixed with
+// width: min-content, which collapses the columns and leaves the headers (Type,
+// Question) away from their columns. Use the same automatic layout as the main list.
+.modal .question-bank-table {
+    table-layout: auto;
+    width: 100%;
+    overflow-x: visible;
+
+    th.header,
+    td {
+        text-align: left;
+        vertical-align: middle;
+        padding: 0.3rem 0.6rem;
+    }
+
+    // Inline widths from the column manager belong to the full question bank screen.
+    th.header {
+        width: auto !important;
+    }
+
+    th.header.checkbox,
+    td.checkbox,
+    th.header.addtoquizaction,
+    td.addtoquizaction,
+    th.header.previewquestionaction,
+    td.previewquestionaction,
+    th.header.qtype,
+    td.qtype {
+        width: 1%;
+        white-space: nowrap;
+    }
+
+    th.header.questionnametext,
+    td.questionnametext {
+        width: auto;
+        overflow-wrap: anywhere;
+    }
+
+    tr.r1 > td {
+        background-color: rgba(0, 0, 0, 0.03);
+    }
+}
+
+.modal .question_table,
+.modal .categoryquestionscontainer {
+    overflow-x: auto;
+}
+
+// 0.1.11 "With selected..." button of the question list: keep it clear of the bottom of the
+// page (developer footer, help button) and above other rows.
+body.path-question {
+    #bulkactionsui-container {
+        margin-bottom: 3.5rem;
+
+        .dropdown-menu {
+            z-index: 1050;
+            min-width: 12rem;
+            box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.2);
+        }
+    }
+}
