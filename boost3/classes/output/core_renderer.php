@@ -73,7 +73,7 @@ class core_renderer extends \theme_boost_union\output\core_renderer {
             $sections[] = $sitesection;
         }
 
-        $mycoursessection = $this->boost3_legacy_build_mycourses_section($PAGE);
+        $mycoursessection = $this->boost3_legacy_build_mycourses_section($PAGE, $sitesection['items']);
         if (!empty($mycoursessection['items'])) {
             $sections[] = $mycoursessection;
         }
@@ -814,6 +814,7 @@ class core_renderer extends \theme_boost_union\output\core_renderer {
      */
     protected function boost3_legacy_fallback_icon_for_key(string $key): ?array {
         $fallbackicons = [
+            'mycourses' => 'i/course',
             'questionbank' => 'i/questions',
             'participants' => 'i/users',
             'users' => 'i/users',
@@ -1237,13 +1238,15 @@ class core_renderer extends \theme_boost_union\output\core_renderer {
     }
 
     /**
-     * Site block from global navigation.
+     * Site block with the dashboard and configured global navigation links.
      *
      * @param moodle_page $page
      * @return array{title: string, items: array}
      */
     protected function boost3_legacy_build_site_section(moodle_page $page): array {
         $items = [];
+        $dashboard = $page->primarynav->get('myhome', navigation_node::TYPE_SETTING);
+        $this->boost3_legacy_collect_nav_node($dashboard, $items, false);
 
         foreach (theme_boost3_legacy_drawer_site_keys() as $key) {
             $node = $page->navigation->find($key, null);
@@ -1263,23 +1266,34 @@ class core_renderer extends \theme_boost_union\output\core_renderer {
      * My courses block from global navigation (supports optional plugin extensions).
      *
      * @param moodle_page $page
+     * @param array $siteitems Links already present in the site block
      * @return array{title: string, items: array}
      */
-    protected function boost3_legacy_build_mycourses_section(moodle_page $page): array {
+    protected function boost3_legacy_build_mycourses_section(moodle_page $page, array $siteitems = []): array {
+        $items = [];
+        $mycourses = $page->primarynav->get('mycourses', navigation_node::TYPE_ROOTNODE);
+        $this->boost3_legacy_collect_nav_node($mycourses, $items, false);
+        if ($items && $this->boost3_items_has_url($siteitems, $items[0]['url'])) {
+            $items = [];
+        }
+        $hasmycourseslink = !empty($items);
+
         $root = $page->navigation->find('course_collections', navigation_node::TYPE_ROOTNODE);
         if (!is_object($root)) {
             $root = $page->navigation->find('mycourses', navigation_node::TYPE_ROOTNODE);
         }
         if (!is_object($root)) {
-            return ['title' => '', 'items' => []];
+            return ['title' => '', 'items' => $items];
         }
 
-        $items = [];
         $this->boost3_legacy_flatten_nav_branch($root, $items, 2);
 
-        $title = method_exists($root, 'get_content') ? $root->get_content() : (string) $root->text;
-        if ($title === '') {
-            $title = get_string('mycourses');
+        $title = '';
+        if (!$hasmycourseslink || $root->key !== 'mycourses') {
+            $title = method_exists($root, 'get_content') ? $root->get_content() : (string) $root->text;
+            if ($title === '') {
+                $title = get_string('mycourses');
+            }
         }
 
         return [
@@ -1291,10 +1305,11 @@ class core_renderer extends \theme_boost_union\output\core_renderer {
     /**
      * Collect a single visible navigation node as a drawer item.
      *
-     * @param object $node
+     * @param navigation_node|false|null $node
      * @param array $items
+     * @param bool $usenodeactive Whether to honor the source node's active flag
      */
-    protected function boost3_legacy_collect_nav_node($node, array &$items): void {
+    protected function boost3_legacy_collect_nav_node($node, array &$items, bool $usenodeactive = true): void {
         if (!is_object($node) || (property_exists($node, 'display') && $node->display === false)) {
             return;
         }
@@ -1312,7 +1327,7 @@ class core_renderer extends \theme_boost_union\output\core_renderer {
             $items[] = $this->boost3_legacy_make_item(
                 $this->boost3_plain_nav_label($label, 0),
                 $plainurl,
-                $this->boost3_active_resolver()->from_nav_node(!empty($node->isactive), $plainurl),
+                $this->boost3_active_resolver()->from_nav_node($usenodeactive && !empty($node->isactive), $plainurl),
                 null,
                 $node
             );
