@@ -63,6 +63,10 @@ Boost3-specific fragments: `templates/theme_boost3/*`, `amd/src/legacy_drawer_to
 Regression steps: [docs/REGRESSION-CHECKLIST.md](docs/REGRESSION-CHECKLIST.md)  
 Design notes: [docs/plan-left-drawer-m39.md](docs/plan-left-drawer-m39.md)
 
+## Theme icon system
+
+`config.php` sets `$THEME->iconsystem` to `theme_boost3\output\icon_system_fontawesome` (extends the core FontAwesome system). Use it for icon replacements that `get_fontawesome_icon_map()` cannot do (that callback never overrides core entries). Currently: `core:i/questions` (question bank) → `fa-circle-question`.
+
 ## Development
 
 Version bump in `version.php` triggers Moodle upgrade and SCSS rebuild. Purge caches after template or AMD changes.

@@ -240,9 +240,12 @@ class core_renderer extends \theme_boost_union\output\core_renderer {
             if ($this->boost3_has_navigation_overflow($page)) {
                 return $this->boost3_build_overflow_gear_items($page);
             }
-            return $this->boost3_ensure_questionbank_gear_item(
+            return $this->boost3_ensure_course_admin_more_gear_item(
                 $page,
-                $this->boost3_build_secondary_gear_excluded_items($page)
+                $this->boost3_ensure_questionbank_gear_item(
+                    $page,
+                    $this->boost3_build_secondary_gear_excluded_items($page)
+                )
             );
         }
 
@@ -252,7 +255,10 @@ class core_renderer extends \theme_boost_union\output\core_renderer {
             return $this->boost3_build_overflow_gear_items($page);
         }
 
-        return $this->boost3_ensure_questionbank_gear_item($page, $this->boost3_build_secondary_gear_items($page));
+        return $this->boost3_ensure_course_admin_more_gear_item(
+            $page,
+            $this->boost3_ensure_questionbank_gear_item($page, $this->boost3_build_secondary_gear_items($page))
+        );
     }
 
     /**
@@ -317,6 +323,126 @@ class core_renderer extends \theme_boost_union\output\core_renderer {
             // A missing or unexpected navigation tree must never break the course page.
             return $items;
         }
+    }
+
+    /**
+     * Append "More..." (Moodle 3.9: morenavigationlinks → /course/admin.php?courseid=N) as the last
+     * item of the course gear menu.
+     *
+     * course/admin.php itself only calls require_login($course) (Moodle 4.5, same as 3.9). The page
+     * is useful only when the courseadmin settings tree has something to show, so the item is
+     * offered to users with moodle/course:update or with at least one visible child under the
+     * courseadmin node (reports, filters, badges, question bank, reuse, enrol, plugins, …).
+     * Not added to overflow / participants gear menus (those are handled by the caller). Never
+     * throws: on any problem the original items are returned.
+     *
+     * @param moodle_page $page
+     * @param array<int, array<string, mixed>> $items Gear items built so far.
+     * @return array<int, array<string, mixed>>
+     */
+    protected function boost3_ensure_course_admin_more_gear_item(moodle_page $page, array $items): array {
+        try {
+            if ($items === []) {
+                return $items;
+            }
+
+            $course = $page->course;
+            if (!is_object($course) || (int) $course->id <= 0 || (int) $course->id === (int) SITEID) {
+                return $items;
+            }
+            $courseid = (int) $course->id;
+
+            if ($this->boost3_items_contain_course_admin($items, $courseid)) {
+                return $items;
+            }
+
+            $context = \context_course::instance($courseid);
+            if (!$this->boost3_user_can_access_course_admin($page, $context)) {
+                return $items;
+            }
+
+            $url = (new moodle_url('/course/admin.php', ['courseid' => $courseid]))->out(false);
+            $label = get_string('morenavigationlinks');
+
+            $active = false;
+            $pageurl = $page->url;
+            if ($pageurl instanceof moodle_url) {
+                $path = (string) $pageurl->get_path(false);
+                if (substr($path, -strlen('/course/admin.php')) === '/course/admin.php') {
+                    $active = (int) $pageurl->param('courseid') === $courseid;
+                }
+            }
+
+            try {
+                $newitem = $this->boost3_gear_make_item($label, $url, $active, null);
+            } catch (\Throwable $e) {
+                $newitem = ['text' => $label, 'url' => $url, 'active' => $active];
+            }
+
+            $items[] = $newitem;
+            return $items;
+        } catch (\Throwable $e) {
+            return $items;
+        }
+    }
+
+    /**
+     * Whether the user should be offered the course administration index (/course/admin.php).
+     *
+     * @param moodle_page $page
+     * @param \context $context Course context.
+     * @return bool
+     */
+    protected function boost3_user_can_access_course_admin(moodle_page $page, \context $context): bool {
+        if (has_capability('moodle/course:update', $context)) {
+            return true;
+        }
+
+        if (!$page->settingsnav) {
+            return false;
+        }
+
+        $node = $page->settingsnav->find('courseadmin', navigation_node::TYPE_COURSE);
+        if (!is_object($node) || !method_exists($node, 'has_children') || !$node->has_children()) {
+            return false;
+        }
+
+        foreach ($node->children as $child) {
+            if (is_object($child) && !empty($child->display)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the gear already contains a link to /course/admin.php for this course.
+     *
+     * @param array $items
+     * @param int $courseid
+     * @return bool
+     */
+    protected function boost3_items_contain_course_admin(array $items, int $courseid): bool {
+        foreach ($items as $item) {
+            if (!is_array($item) || empty($item['url'])) {
+                continue;
+            }
+            $raw = (string) $item['url'];
+            $path = parse_url($raw, PHP_URL_PATH);
+            if (!is_string($path) || substr($path, -strlen('/course/admin.php')) !== '/course/admin.php') {
+                continue;
+            }
+            $query = [];
+            $qs = parse_url($raw, PHP_URL_QUERY);
+            if (is_string($qs) && $qs !== '') {
+                parse_str($qs, $query);
+            }
+            if (!isset($query['courseid']) || (int) $query['courseid'] === $courseid) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -899,6 +1025,7 @@ class core_renderer extends \theme_boost_union\output\core_renderer {
             '/mod/lti/coursetools.php' => 'i/externallink',
             '/report/view.php' => 'i/report',
             '/question/edit.php' => 'i/questions',
+            '/course/admin.php' => 't/edit',
         ];
 
         if (!isset($pathicons[$path])) {

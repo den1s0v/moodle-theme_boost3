@@ -445,3 +445,56 @@ body.theme-boost3-grade-tabs {
         }
     }
 }
+
+// 0.1.11 quiz pages (attempt, summary, review, edit, preview).
+//
+// 1) The quiz navigation block lives in the right blocks drawer and is opened by
+//    default on attempt pages. The drawer and the page margin animate for 0.2-0.5s,
+//    so a screenshot or a slow machine can catch the block half-way outside the
+//    window. On quiz pages the drawer is placed at its final position at once
+//    (closing by the toggle keeps the normal animation).
+// 2) Whatever the drawer width is, never let it become wider than the window and
+//    let the buttons of the block wrap instead of being cut off.
+// 3) Footer prev / jump / next links must start below any floated question info
+//    and never sit under the add-question menu of the edit page.
+body.path-mod-quiz {
+    #theme_boost-drawers-blocks.drawer-right {
+        max-width: 100vw;
+
+        &.show {
+            right: 0;
+            transition: none;
+        }
+    }
+
+    &.drawer-ease,
+    &.drawer-ease #page.drawers {
+        transition: none;
+    }
+
+    #mod_quiz_navblock {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+
+        .btn,
+        .endtestlink,
+        .othernav a,
+        .othernav input {
+            white-space: normal;
+            max-width: 100%;
+        }
+    }
+
+    .activity-navigation {
+        display: flow-root;
+        clear: both;
+        position: relative;
+        margin-top: 3rem;
+        padding-top: 1rem;
+    }
+
+    // Edit page: the "Add" menu of the last section opens downwards, keep room for it.
+    &#page-mod-quiz-edit .activity-navigation {
+        margin-top: 8rem;
+    }
+}

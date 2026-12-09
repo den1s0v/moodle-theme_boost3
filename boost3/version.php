@@ -24,12 +24,12 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026120206;
+$plugin->version   = 2026120210;
 $plugin->requires  = 2024100702;
 $plugin->supported = [405, 405];
 $plugin->component = 'theme_boost3';
 $plugin->maturity  = MATURITY_ALPHA;
-$plugin->release   = '0.1.10 (add category button below lists via template override; Moodle-blue, not purple)';
+$plugin->release   = '0.1.14 (dashboard and my courses in the drawer; login-as user menu name — student patch)';
 $plugin->dependencies = [
     'theme_boost_union' => 2024100700,
 ];
